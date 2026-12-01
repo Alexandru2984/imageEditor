@@ -571,6 +571,8 @@ test("Delete clears the selected pixels; Ctrl+J and Ctrl+Shift+J copy or cut the
   // The photo itself stays, and one undo brings the pixels back.
   await page.keyboard.press("Control+z");
   await expect.poll(async () => (await photoPixels(page, [[inside, 150]]))?.pixels[0]?.[3]).toBe(255);
+  // The pixels can be saved before undo finishes restoring the selection and commands.
+  await expect(page.getByRole("button", { name: "Redo", exact: true })).toBeEnabled();
 
   // Ctrl+J: a copy on a new layer, the photo untouched.
   await page.keyboard.press("Control+j");
