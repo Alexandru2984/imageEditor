@@ -157,6 +157,10 @@ const near = (actual: number[][], wanted: number[][], tolerance = 2) => {
   }
 };
 
+/** Retry the pixel assertions until the canvas has drawn the change. */
+const expectStripes = (page: Page, wanted: number[][]) =>
+  expect(async () => near(await stripes(page), wanted)).toPass({ timeout: 5_000 });
+
 const original = STRIPES.map((colour) => [...colour]);
 
 const levels = defaultLevels();
@@ -273,7 +277,7 @@ test("an adjustment layer is made from the Layer menu, set in Properties, and ke
   await page.keyboard.press("Home");
   // No saturation: every stripe its HSL lightness.
   const grey = expected((s, t) => hueSaturation(s, t, { hue: 0, saturation: -100, lightness: 0, colorize: false }));
-  await expect.poll(async () => near(await stripes(page), grey)).toBeUndefined();
+  await expectStripes(page, grey);
   await expect.poll(async () => (await autosavedObjects(page)).at(-1)?.adjustment).toMatchObject({ settings: { saturation: -100 } });
   // The photo's pixels are as they were.
   expect((await autosavedObjects(page))[0]!.src).toBe(photoSrc);
@@ -287,7 +291,7 @@ test("an adjustment layer is made from the Layer menu, set in Properties, and ke
   await expect.poll(() => stripes(page)).toEqual(original);
   await expect.poll(async () => (await autosavedObjects(page)).at(-1)?.visible).toBe(false);
   await page.keyboard.press("Control+z");
-  await expect.poll(async () => near(await stripes(page), grey)).toBeUndefined();
+  await expectStripes(page, grey);
 
   // Double-clicking its icon opens its settings again.
   await row.getByRole("button", { name: "Settings of Hue/Saturation 1" }).dblclick();
@@ -298,7 +302,7 @@ test("an adjustment layer is made from the Layer menu, set in Properties, and ke
   await page.reload();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("navigation", { name: "Tools" })).toBeVisible();
-  await expect.poll(async () => near(await stripes(page), grey)).toBeUndefined();
+  await expectStripes(page, grey);
 
   // Flatten bakes it into the photo.
   await chooseMenu(page, "Layer", "Flatten image");
@@ -392,7 +396,7 @@ test("the paint tools paint a picked adjustment layer's mask, which hides it whe
   await expect(page.getByRole("group", { name: "Tool options" })).toContainText("Paint bucket");
   const inside = at(box, 0.25, 0.5);
   await page.mouse.click(inside.x, inside.y);
-  await expect.poll(async () => near(await stripes(page), leftKept)).toBeUndefined();
+  await expectStripes(page, leftKept);
   // Its mask, shown in the Layers panel; no layer was added and the photo is as it was.
   await expect.poll(async () => (await maskOf(page))?.enabled).toBe(true);
   await expect(row.getByRole("button", { name: "Invert 1 layer mask" })).toBeVisible();
@@ -404,7 +408,7 @@ test("the paint tools paint a picked adjustment layer's mask, which hides it whe
   await row.getByRole("button", { name: "Invert 1 layer mask" }).click({ modifiers: ["Shift"] });
   await expect.poll(() => stripes(page)).toEqual(inverted);
   await row.getByRole("button", { name: "Invert 1 layer mask" }).click({ modifiers: ["Shift"] });
-  await expect.poll(async () => near(await stripes(page), leftKept)).toBeUndefined();
+  await expectStripes(page, leftKept);
 
   // Undone step by step, the layer has no mask again; redone, it is back.
   await page.keyboard.press("Control+z");
@@ -416,14 +420,14 @@ test("the paint tools paint a picked adjustment layer's mask, which hides it whe
   await expect.poll(() => stripes(page)).toEqual(inverted);
   await page.keyboard.press("Control+Shift+z");
   await expect.poll(async () => (await maskOf(page))?.enabled).toBe(true);
-  await expect.poll(async () => near(await stripes(page), leftKept)).toBeUndefined();
+  await expectStripes(page, leftKept);
 
   // It stays after a reload, and Flatten keeps the inversion to the right half.
   await expect.poll(async () => (await maskOf(page))?.src).toBeTruthy();
   await page.reload();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("navigation", { name: "Tools" })).toBeVisible();
-  await expect.poll(async () => near(await stripes(page), leftKept)).toBeUndefined();
+  await expectStripes(page, leftKept);
   await chooseMenu(page, "Layer", "Flatten image");
   await expect.poll(async () => (await autosavedObjects(page)).map((object) => object.type)).toEqual(["Image"]);
   const flat = await autosavedLayerPixels(page, "Background", [
@@ -440,7 +444,7 @@ test("a selection becomes the mask of a new adjustment layer", async ({ page }) 
   await selectPart(page, box, [0.5, -0.3], [1.1, 1.3]);
   await chooseSubmenu(page, "Layer", "New adjustment layer", "Invert");
   // Only the selected right half is inverted, and the selection is gone.
-  await expect.poll(async () => near(await stripes(page), leftKept)).toBeUndefined();
+  await expectStripes(page, leftKept);
   await expect.poll(async () => (await maskOf(page))?.enabled).toBe(true);
   await expect.poll(async () => (await autosavedObjects(page)).map((object) => object.name)).toEqual(["Background", "Invert 1"]);
   // One step made it: undone, nothing is left of it.
@@ -562,7 +566,7 @@ test("a selection becomes the mask of a new fill layer", async ({ page }) => {
   await selectPart(page, box, [0.5, -0.3], [1.1, 1.3]);
   await page.keyboard.press("d");
   await chooseSubmenu(page, "Layer", "New fill layer", "Solid color…");
-  await expect.poll(async () => near(await stripes(page), [...original.slice(0, 3), [0, 0, 0], [0, 0, 0], [0, 0, 0]])).toBeUndefined();
+  await expectStripes(page, [...original.slice(0, 3), [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
   await expect.poll(async () => (await autosavedObjects(page)).at(-1)?.layerMask).toMatchObject({ enabled: true });
 });
 

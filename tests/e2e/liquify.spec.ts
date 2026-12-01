@@ -36,6 +36,8 @@ test("Filter › Liquify pushes, undoes, freezes and applies as one step", async
   await page.keyboard.press("Control+Shift+x");
   const dialog = page.getByRole("dialog", { name: "Liquify" });
   await expect(dialog).toBeVisible();
+  // The opening animation moves the preview: wait before measuring brush coordinates.
+  await dialog.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
   await expect.poll(() => previewPixel(page, 200, 150)).toEqual(RED);
   expect(await previewPixel(page, 238, 150)).toEqual([255, 255, 255, 255]);
   await dialog.getByLabel("Size value").fill("80");

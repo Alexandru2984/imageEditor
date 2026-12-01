@@ -173,6 +173,8 @@ test("Free Transform sizes, turns and skews the selected layer by numbers", asyn
     .toEqual([2, 2]);
   await options.getByLabel("Layer angle").fill("30");
   await options.getByLabel("Layer angle").press("Enter");
+  // Keep the rotation as its own saved step before committing the skew.
+  await expect.poll(rectangle).toMatchObject({ angle: 30, skewX: 0 });
   await options.getByLabel("Horizontal skew").fill("20");
   await options.getByLabel("Horizontal skew").press("Enter");
   await expect.poll(rectangle).toMatchObject({ angle: 30, skewX: 20 });
