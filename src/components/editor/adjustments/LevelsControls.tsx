@@ -10,7 +10,8 @@ import {
   type LevelsSettings,
 } from "@/raster/adjustments";
 import { HistogramChart } from "./HistogramChart";
-import { CHANNEL_COLORS, CHANNEL_OPTIONS, OptionRow, ValueSlider } from "./controls";
+import { CHANNEL_COLORS, CHANNEL_OPTIONS } from "./channels";
+import { OptionRow, ValueSlider } from "./controls";
 
 // The midtones slider runs over log10(gamma), so 1 sits in the middle.
 const toSlider = (gamma: number) => Math.round(Math.log10(gamma) * 100);

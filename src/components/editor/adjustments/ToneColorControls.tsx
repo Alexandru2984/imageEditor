@@ -11,7 +11,8 @@ import {
   type ToneRange,
 } from "@/raster/adjustments";
 import { HistogramChart } from "./HistogramChart";
-import { CHANNEL_COLORS, Check, OptionRow, ValueSlider } from "./controls";
+import { CHANNEL_COLORS } from "./channels";
+import { Check, OptionRow, ValueSlider } from "./controls";
 import { ColorField } from "../ColorPicker";
 
 interface ControlsProps<Settings> {

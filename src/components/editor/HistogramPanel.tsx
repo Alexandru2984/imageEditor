@@ -5,7 +5,7 @@ import { histogramStats } from "@/raster/adjustments";
 import { documentHistogram, type DocumentHistogram, type HistogramSource } from "@/raster/documentHistogram";
 import { selectionOf } from "@/selection/state";
 import { HistogramChart } from "./adjustments/HistogramChart";
-import { CHANNEL_COLORS } from "./adjustments/controls";
+import { CHANNEL_COLORS } from "./adjustments/channels";
 
 type HistogramView = "rgb" | "red" | "green" | "blue" | "colors";
 

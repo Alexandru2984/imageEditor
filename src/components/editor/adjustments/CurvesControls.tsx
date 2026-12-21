@@ -12,7 +12,8 @@ import {
   type Histogram,
 } from "@/raster/adjustments";
 import { histogramPath } from "./histogramPath";
-import { CHANNEL_COLORS, CHANNEL_OPTIONS, OptionRow } from "./controls";
+import { CHANNEL_COLORS, CHANNEL_OPTIONS } from "./channels";
+import { OptionRow } from "./controls";
 
 /** The graph's drawing area, in levels, with room for points on the edges. */
 const PAD = 6;
