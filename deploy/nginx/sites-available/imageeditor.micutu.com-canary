@@ -9,7 +9,8 @@ server {
     server_name imageeditor.micutu.com;
     server_tokens off;
 
-    access_log /var/log/nginx/imageeditor-canary.access.log;
+    access_log /var/log/nginx/imageeditor-canary.access.log combined_private;
+    access_log /var/log/nginx/vhost-access.log vhost_extended;
     error_log /var/log/nginx/imageeditor-canary.error.log warn;
 
     location ^~ /.well-known/acme-challenge/ {
@@ -34,7 +35,8 @@ server {
     root /srv/canary/imageeditor.micutu.com/current;
     index index.html;
 
-    access_log /var/log/nginx/imageeditor-canary.access.log;
+    access_log /var/log/nginx/imageeditor-canary.access.log combined_private;
+    access_log /var/log/nginx/vhost-access.log vhost_extended;
     error_log /var/log/nginx/imageeditor-canary.error.log warn;
 
     ssl_certificate /etc/letsencrypt/live/imageeditor.micutu.com/fullchain.pem;
