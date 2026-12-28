@@ -78,6 +78,9 @@
     "vitest": "^4.1.12"
   },
   "overrides": {
-    "@radix-ui/react-dismissable-layer": "1.2.5"
+    "@radix-ui/react-dismissable-layer": "1.2.5",
+    "jsdom": {
+      "parse5": "^8.1.1"
+    }
   }
 }
